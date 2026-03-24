@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pricing & Tiers - StreamHub</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/saas-style.css">
+</head>
+<body class="saas-theme">
+    <header style="position: sticky; top: 0; width: 100%; z-index: 1000; background: rgba(5, 11, 24, 0.7); backdrop-filter: blur(12px); border-bottom: 1px solid var(--saas-border);">
+        <nav style="max-width: 1200px; margin: 0 auto; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center;">
+            <div style="display: flex; align-items: center; gap: 12px; cursor: pointer;" onclick="window.location.href='../index.html'">
+                <div class="saas-logo-icon" style="width: 32px; height: 32px;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                </div>
+                <h2 style="font-family: var(--saas-font-heading); font-size: 1.25rem;">StreamHub</h2>
+            </div>
+            <div id="navActions" style="display: flex; gap: 32px; align-items: center;">
+                <a href="../index.html#features" style="color: var(--saas-text-dim); text-decoration: none; font-size: 0.9rem; font-weight: 500;">Features</a>
+                <a href="pricing.html" style="color: var(--saas-text-main); text-decoration: none; font-size: 0.9rem; font-weight: 600;">Pricing</a>
+                <a href="docs.html" style="color: var(--saas-text-dim); text-decoration: none; font-size: 0.9rem; font-weight: 500;">Docs</a>
+                <a href="login.html" class="saas-btn saas-btn-primary" id="authBtn">Sign In</a>
+            </div>
+        </nav>
+    </header>
+
+    <div class="saas-auth-container" style="flex-direction: column; text-align: center; background: none; padding-top: 80px; min-height: calc(100vh - 80px);">
+        <div style="max-width: 800px; margin-bottom: 60px;" class="fade-in">
+            <h1 style="font-family: var(--saas-font-heading); font-size: 3.5rem; margin-bottom: 16px; font-weight: 800; letter-spacing: -0.02em;">
+                Precise Tiers for <span style="color: var(--saas-accent);">Modern Research.</span>
+            </h1>
+            <p style="color: var(--saas-text-dim); font-size: 1.2rem; line-height: 1.6;">Access over 120,000+ manuscripts with institutional-grade security. Scale your access as your research expands.</p>
+        </div>
+
+        <div id="pricingGrid" class="saas-grid" style="max-width: 1200px; width: 100%; padding: 0 40px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 32px; align-items: stretch;">
+            <!-- Plans loaded here -->
+            <div style="color: var(--saas-text-dim);">Establishing secure handshake with tier database...</div>
+        </div>
+        
+        <div style="margin-top: 80px; padding-bottom: 60px; color: var(--saas-text-dim); font-size: 0.9rem;">
+            Institutional pricing available for universities. <a href="#" style="color: var(--saas-accent);">Contact Support</a>
+        </div>
+    </div>
+
+    <script src="../js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const token = getToken();
+            if (token) {
+                document.getElementById('authBtn').innerText = 'Dashboard';
+                document.getElementById('authBtn').href = 'dashboard.html';
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/plans`);
+                const plans = await res.json();
+                const grid = document.getElementById('pricingGrid');
+                
+                grid.innerHTML = plans.map(plan => `
+                    <div class="saas-card fade-in" style="display: flex; flex-direction: column; text-align: left;">
+                        <span class="saas-card-tag">${plan.plan_name}</span>
+                        <div style="margin: 24px 0;">
+                            <span style="font-size: 3rem; font-weight: 800; color: var(--saas-text-main);">$${Math.floor(plan.price)}</span>
+                            <span style="color: var(--saas-text-dim); font-size: 1rem;">/ month</span>
+                        </div>
+                        <ul style="list-style: none; flex-grow: 1; margin-bottom: 32px;">
+                            ${plan.features.split(', ').map(f => `
+                                <li style="display: flex; gap: 10px; font-size: 0.9rem; color: var(--saas-text-dim); margin-bottom: 14px;">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--saas-accent)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                                    ${f}
+                                </li>
+                            `).join('')}
+                        </ul>
+                        <button class="saas-btn ${plan.plan_name === 'Premium' ? 'saas-btn-primary' : ''}" 
+                                style="width: 100%; justify-content: center;"
+                                onclick="handlePricingAction(${plan.id})">
+                            ${token ? 'Switch to Plan' : 'Get Started'}
+                        </button>
+                    </div>
+                `).join('');
+            } catch (err) {
+                document.getElementById('pricingGrid').innerHTML = '<p style="color: #ef4444;">Failed to sync with repository tiers.</p>';
+            }
+        });
+
+        function handlePricingAction(planId) {
+            if (getToken()) {
+                window.location.href = `subscription.html?select=${planId}`;
+            } else {
+                window.location.href = `register.html?plan=${planId}`;
+            }
+        }
+    </script>
+</body>
+</html>
